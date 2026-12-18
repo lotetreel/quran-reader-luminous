@@ -1,6 +1,41 @@
 {
   "laments": [
     {
+      "id": "al-jawad",
+      "theme": "jawad",
+      "title": "The Birth of Imam al-Jawad",
+      "short": "Imam al-Jawad",
+      "title_ar": "مولد الإمام الجواد",
+      "about": "A nasheed celebrating the birth of the ninth Imam (peace be upon him). Each phrase has its own slide in Arabic, transliteration and English. The four dots jump to the start of each verse.",
+      "response": { "ar": "صَلَوَات", "tr": "Ṣalawāt", "en": "Send blessings!" },
+      "verses": [
+        {
+          "scene": "moon",
+          "ar": ["اليَوْمَ وُلِدَ لَنا إِمامٌ تاسِعُ", "يا مَحْلى جَمالِهِ وَنورُهُ ساطِعُ", "الجَوادُ الكَريمُ البَدْرُ اللّامِعُ"],
+          "tr": ["Al-yawma wulida lanā imāmun tāsiʿu", "Yā maḥlā jamālihi wa nūruhu sāṭiʿu", "Al-Jawādu l-karīmu l-badru l-lāmiʿu"],
+          "en": ["Today our ninth Imam was born.", "How beautiful he is, how bright his light!", "Al-Jawad, the generous one, the radiant full moon."]
+        },
+        {
+          "scene": "cradle",
+          "ar": ["الجَوادُ سَطَعَ كَالقَمَرِ مَحْلاهُ", "أَهْلًا بِجَوادِ أَئِمَّتِنا وَحَيّاهُ", "والِدُهُ الرِّضا يُلاعِبُهُ وَناغاهُ"],
+          "tr": ["Al-Jawādu saṭaʿa ka-l-qamari maḥlāhu", "Ahlan bi-Jawādi aʾimmatinā wa ḥayyāhu", "Wāliduhu r-Riḍā yulāʿibuhu wa nāghāhu"],
+          "en": ["Al-Jawad shone like the moon. How lovely he is!", "Welcome, al-Jawad, generous one among our Imams!", "His father al-Rida plays with him and coos to him."]
+        },
+        {
+          "scene": "fountain",
+          "ar": ["اللّهُمَّ صَلِّ عَلى مَوْلانا الجَواد", "ابْنَ ساداتِنا وَابْنَ خَيْرِ العِباد", "الكَريمُ السَّخِيُّ مُعْطي المُراد"],
+          "tr": ["Allāhumma ṣalli ʿalā mawlānā l-Jawād", "Ibna sādātinā wa-bna khayri l-ʿibād", "Al-karīmu s-sakhiyyu muʿṭī l-murād"],
+          "en": ["O Allah, bless our master al-Jawad,", "son of our masters, son of the best of Your servants,", "the generous, open-handed one who grants our wishes."]
+        },
+        {
+          "scene": "blossoms",
+          "ar": ["صاحِبَ الجودِ وَالأَخْلاقِ وَالأَدَب", "طاهِرُ الوِلادَةِ وَطاهِرُ النَّسَب", "وَالصَّلاةُ وَالسَّلامُ عَلَيْهِ وَجَب"],
+          "tr": ["Ṣāḥiba l-jūdi wa-l-akhlāqi wa-l-adab", "Ṭāhiru l-wilādati wa ṭāhiru n-nasab", "Wa-ṣ-ṣalātu wa-s-salāmu ʿalayhi wajab"],
+          "en": ["He is generous, noble in character and courteous,", "pure in birth and pure in lineage.", "We must send blessings and peace upon him."]
+        }
+      ]
+    },
+    {
       "id": "ya-zahra",
       "theme": "zahra",
       "title": "O Zahra, O Zahra, O Zahra",

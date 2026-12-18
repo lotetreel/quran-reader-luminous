@@ -2917,3 +2917,82 @@ body.majlis-open #progressBar { display: none; }
 .ld-mj-ar { font-family: var(--font-arabic); font-style: normal; font-size: 1.75rem; line-height: 1.35; color: var(--mj-accent); }
 .ld-mj-sub { font-size: 0.82rem; line-height: 1.45; color: var(--mj-muted); }
 .ld-mj-chev { font-size: 1.6rem; color: var(--mj-accent); }
+
+/* Nasheed presentation */
+#majlis.mj-theme-jawad, .mj-theme-jawad {
+  --mj-bg-a: #122f48; --mj-bg-b: #040f24;
+  --mj-accent: #ffda8e; --mj-deep: #126466; --mj-muted: #badae1;
+  --mj-glow: #ffd18a; --mj-text: #fff9ec; --mj-line: #badeee30;
+}
+.mj-moon {
+  display: block; width: 36px; height: 36px; margin: auto;
+  border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fffbd3, #ffcb71);
+  box-shadow: 0 0 12px #ffcf7777, 0 0 40px #ffbb5866;
+}
+.mj-card-tr-lines { display: block; margin: 10px 0; color: #a4ebdf; }
+#majlis.mj-theme-jawad .mj-scene > :not(canvas) { display: none; }
+#mjSky { width: 100%; height: 100%; image-rendering: pixelated; }
+#mjLayout { margin-left: auto; padding-inline: 14px; }
+#majlis.mj-theme-jawad .mj-bar button { background: #05162adb; }
+#majlis.mj-theme-jawad .mj-center { padding: 0 10vw; }
+#majlis.mj-theme-jawad.mj-presenting .mj-stage { padding-top: max(4vh, env(safe-area-inset-top)); }
+#majlis.mj-theme-jawad.mj-idle .mj-progress { opacity: 0; }
+.mj-song {
+  height: 100%; justify-content: space-evenly;
+  text-shadow: 0 2px 4px #000c, 0 0 12px #030e28;
+}
+.mj-lyrics {
+  flex: none; width: max-content; max-width: 100%;
+  text-wrap: balance; font-weight: 500; line-height: 1.35;
+}
+.mj-lyrics-ar { line-height: 1.68; color: #fff4d7; font-weight: 700; }
+.mj-lyrics-tr { color: #9bf2e1; font-weight: 600; }
+.mj-lyrics-en { color: #fff; }
+.mj-call {
+  display: flex; flex: none; align-items: center; justify-content: center;
+  gap: .75em; order: 3; font: 700 .93em/1.2 var(--font-ui);
+  color: var(--mj-accent); white-space: nowrap;
+}
+.mj-call [lang="ar"] { font: 700 1.52em/1.45 Amiri, serif; }
+.mj-call span:last-child { border-left: 1px solid #ffdf8f88; padding-left: .75em; }
+.mj-card .mj-call { margin-top: 10px; justify-content: start; flex-wrap: wrap; }
+#mjSettings {
+  position: absolute; z-index: 4; top: calc(var(--mj-bar-h) + env(safe-area-inset-top)); right: 12px;
+  width: min(335px, 94%); max-height: calc(98% - var(--mj-bar-h) - env(safe-area-inset-top));
+  overflow: auto; overscroll-behavior: contain; padding: 16px;
+  border: 1px solid #a6cbe44a; border-radius: 18px; background: #081b30;
+  color: #fff; box-shadow: 0 8px 44px #0008; font: 600 14px var(--font-ui);
+}
+#mjSettings label, #mjSettings > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+#mjSettings select, #mjSettings button {
+  background: #16334a; color: white; font: inherit;
+  border: 1px solid #bde2ff36; border-radius: 9px; padding: 6px 9px; cursor: pointer;
+}
+#mjSettings input { accent-color: var(--mj-accent); cursor: pointer; }
+#mjSettings input[type="range"] { width: 42%; margin-left: auto; }
+#mjSettings output { width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+#mjSettings p { margin: 8px 0 14px; color: var(--mj-muted); font-size: 13px; }
+#mjSettings #mjDone { background: var(--mj-accent); color: #05162a; }
+@media (max-width: 660px) {
+  .mj-theme-jawad .mj-bar-title { display: none; }
+  #majlis.mj-theme-jawad .mj-center { padding-inline: 4vw; }
+  #majlis.mj-theme-jawad .mj-bar { gap: 4px; padding-inline: 6px; }
+  #majlis.mj-theme-jawad .mj-bar button { padding-inline: 9px; }
+}
+
+.mj-progress { display: flex; align-items: center; transition: opacity .45s; }
+#mjCounter { font: 700 13px var(--font-ui); font-variant-numeric: tabular-nums; min-width: 56px; }
+#majlis.mj-theme-jawad .mj-progress {
+  padding: 2px 8px; border-radius: 30px; background: #041125b8;
+}
+#majlis.mj-theme-jawad .mj-dot:not(.on)::before { background: #bdd9e7; }
+@media (max-aspect-ratio: 6/5) {
+  #majlis.mj-theme-jawad .mj-scene::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(transparent, #030a24a8 11%, #030a2455 38%, #030a2455 65%, #030a24b8 87%, transparent 97%);
+  }
+}
+
+.mj-response .mj-lyrics-ar { color: var(--mj-accent); }
+.mj-slide.mj-song { animation-duration: .23s; }
+.mj-song .mj-lyrics-ar { line-height: 1.53; }

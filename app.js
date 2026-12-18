@@ -2128,6 +2128,7 @@ async function openMajlis(id = null, at = 0, chorus = false) {
 function closeMajlis(keepHash = false) {
   if (!mj.open) return;
   mjSetPresent(false);
+  Nasheed.stop();
   mj.open = false;
   mj.lament = null;
   document.body.classList.remove("majlis-open");
@@ -2151,6 +2152,7 @@ function setMajlisTheme(theme) {
 }
 
 function showMajlisHome() {
+  Nasheed.stop();
   mjSetPresent(false);
   mj.lament = null;
   const box = $("#majlis");
@@ -2163,7 +2165,7 @@ function showMajlisHome() {
   $("#mjBarTitle").textContent = "Majlis";
   if (!$("#mjList").childElementCount) buildMajlisList();
   mjHash("#majlis");
-  document.title = "Majlis — Laments · Qur'an Reader";
+  document.title = "Majlis — Nasheeds & Laments · Qur'an Reader";
   box.scrollTop = 0;
   $("#mjBack").focus({ preventScroll: true });
 }
@@ -2174,7 +2176,7 @@ function buildMajlisList() {
   for (const l of mj.doc.laments) {
     const card = el("article", `mj-card mj-theme-${l.theme}`);
     card.innerHTML = `
-      <svg class="mj-card-orn" aria-hidden="true"><use href="#mjRosette"/></svg>
+      ${l.response ? '<span class="mj-moon" aria-hidden="true"></span>' : MJ_ORN("mj-card-orn")}
       <div class="mj-card-ar" lang="ar" dir="rtl">${escapeHtml(l.title_ar)}</div>
       <h2 class="mj-card-title">${escapeHtml(l.title)}</h2>
       ${l.by_ar ? `<div class="mj-card-by" lang="ar" dir="rtl">${escapeHtml(l.by_ar)}</div>` : ""}
@@ -2193,8 +2195,10 @@ function buildMajlisList() {
       const block = (lines, cls, attrs) => lines?.length
         ? `<span class="${cls}"${attrs}>${lines.map((t) => `<span class="mj-card-line">${escapeHtml(t)}</span>`).join("")}</span>` : "";
       b.innerHTML = `<span class="mj-card-vn">Verse ${i + 1}</span>` +
-        block(v.ar, "mj-card-ar-lines", ' lang="ar" dir="rtl"') + block(v.en, "mj-card-en-lines", "");
-      b.addEventListener("click", () => showLament(l, i + 1));
+        block(v.ar, "mj-card-ar-lines", ' lang="ar" dir="rtl"') +
+        block(v.tr, "mj-card-tr-lines", ' lang="ar-Latn"') + block(v.en, "mj-card-en-lines", "") +
+        (l.response ? Nasheed.response(l.response) : "");
+      b.addEventListener("click", () => showLament(l, l.response ? Nasheed.slides(l).find(s => s.stanza === i + 1).verse : i + 1));
       li.appendChild(b);
       ol.appendChild(li);
     });
@@ -2205,6 +2209,7 @@ function buildMajlisList() {
 function showLament(l, at = 0, chorus = false) {
   const box = $("#majlis");
   const fresh = mj.lament !== l;
+  if (fresh) Nasheed.stop();
   mj.lament = l;
   box.dataset.view = "lament";
   box.scrollTop = 0;
@@ -2213,6 +2218,10 @@ function showLament(l, at = 0, chorus = false) {
   $("#mjStage").hidden = false;
   $("#mjPresent").hidden = false;
   $("#mjBarTitle").textContent = l.short || l.title;
+  $("#mjPrev").ariaLabel = l.response ? "Previous slide" : "Previous verse";
+  $("#mjNext").ariaLabel = l.response ? "Next slide" : "Next verse";
+  $("#mjPrev").title = $("#mjPrev").ariaLabel + " (←)";
+  $("#mjNext").title = $("#mjNext").ariaLabel + " (Space or →)";
   if (fresh) {
     mj.slides = lamentSlides(l);
     const dots = $("#mjDots");
@@ -2224,7 +2233,7 @@ function showLament(l, at = 0, chorus = false) {
       d.title = `Verse ${i + 1}`;
       d.addEventListener("click", () => {
         d.blur();
-        const to = mjPosOf(i + 1);
+        const to = mjStanzaPos(i + 1);
         mjGo(to, to >= mj.pos ? 1 : -1);
       });
       dots.appendChild(d);
@@ -2241,12 +2250,17 @@ function showLament(l, at = 0, chorus = false) {
 // The title, then each verse; a lament with a chorus (chorus_ar) has it on
 // a slide of its own before every verse, for the gathering to answer.
 function lamentSlides(l) {
+  if (l.response) return Nasheed.slides(l);
   const slides = [{ kind: "title", verse: 0 }];
   l.verses.forEach((_, i) => {
     if (l.chorus_ar) slides.push({ kind: "chorus", verse: i + 1 });
     slides.push({ kind: "verse", verse: i + 1 });
   });
   return slides;
+}
+
+function mjStanzaPos(at) {
+  return mj.lament.response ? mj.slides.findIndex(s => s.stanza === at) : mjPosOf(at);
 }
 
 function mjPosOf(at, chorus = false) {
@@ -2267,18 +2281,20 @@ function mjStep(dir) {
 
 function mjGo(pos, dir = 0) {
   const l = mj.lament;
-  const n = l.verses.length;
+  const n = l.response ? mj.slides.length : l.verses.length;
   pos = Math.min(Math.max(pos | 0, 0), mj.slides.length - 1);
   mj.pos = pos;
-  const { kind, verse: at } = mj.slides[pos];
-  const slide = kind === "verse" ? lamentVerseSlide(l, at) : kind === "chorus" ? lamentChorusSlide(l) : lamentTitleSlide(l);
+  const { kind, verse: at, stanza = at } = mj.slides[pos];
+  const slide = l.response ? Nasheed.slide(l, mj.slides[pos]) : kind === "verse" ? lamentVerseSlide(l, at) : kind === "chorus" ? lamentChorusSlide(l) : lamentTitleSlide(l);
   if (dir) slide.classList.add(dir > 0 ? "mj-from-next" : "mj-from-prev");
   $("#mjCenter").replaceChildren(slide);
   $("#mjPrev").disabled = pos === 0;
   $("#mjNext").disabled = pos === mj.slides.length - 1;
+  $("#mjCounter").hidden = !l.response;
+  if (l.response) $("#mjCounter").textContent = `${at} / ${n}`;
   for (const d of $("#mjDots").children) {
-    d.classList.toggle("on", kind === "verse" && +d.dataset.at === at);
-    d.classList.toggle("done", +d.dataset.at < at);
+    d.classList.toggle("on", kind === "verse" && +d.dataset.at === stanza);
+    d.classList.toggle("done", +d.dataset.at < stanza);
   }
   mjHash(`#majlis/${l.id}` + (kind === "verse" ? `/${at}` : kind === "chorus" ? `/chorus-${at}` : ""));
   const where = kind === "verse" ? ` · ${at} of ${n}` : kind === "chorus" ? " · chorus" : "";
@@ -2353,6 +2369,7 @@ function fitMajlis() {
     const slide = center.querySelector(".mj-slide");
     if (!mj.open || !slide) return;
     center.classList.remove("mj-scroll");
+    if (slide.classList.contains("mj-song")) return Nasheed.fit(slide);
     const cs = getComputedStyle(center);
     const availH = center.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (availH <= 0) return;
@@ -2473,10 +2490,15 @@ function mjWakeLock() {
 function mjWake() {
   clearTimeout(mj.idle);
   $("#majlis").classList.remove("mj-idle");
-  if (mj.presenting) mj.idle = setTimeout(() => { if (mj.presenting) $("#majlis").classList.add("mj-idle"); }, 3500);
+  if (mj.presenting && $("#mjSettings").hidden) mj.idle = setTimeout(() => { if (mj.presenting) $("#majlis").classList.add("mj-idle"); }, 3500);
 }
 
 function majlisKey(e) {
+  if (!$("#mjSettings").hidden) {
+    if (e.key === "Escape") Nasheed.toggle(false);
+    return;
+  }
+  if (e.target === $("#mjLayout") && [" ", "Enter"].includes(e.key)) return;
   const target = e.target instanceof Element ? e.target : null;
   if (target && target.matches("input, textarea, select")) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2506,7 +2528,7 @@ function majlisKey(e) {
     e.preventDefault();
     mjGo(mj.slides.length - 1, 1);
   } else if (/^[1-9]$/.test(k) && +k <= mj.lament.verses.length) {
-    const to = mjPosOf(+k);
+    const to = mjStanzaPos(+k);
     mjGo(to, to >= mj.pos ? 1 : -1);
   } else if (k === "p" || k === "P" || k === "f" || k === "F") {
     mjSetPresent(!mj.presenting);
@@ -2515,13 +2537,16 @@ function majlisKey(e) {
 
 function bindMajlis() {
   $("#sideMajlis").addEventListener("click", () => openMajlis());
-  $("#ldMajlis").addEventListener("click", (e) => openMajlis(e.currentTarget.dataset.lament));
+  Nasheed.bind();
+  document.querySelectorAll(".ld-majlis").forEach((card) =>
+    card.addEventListener("click", () => openMajlis(card.dataset.lament)));
   $("#mjBack").addEventListener("click", () => {
     if (mj.lament) showMajlisHome();
     else closeMajlis();
   });
   $("#mjPresent").addEventListener("click", (e) => {
     e.currentTarget.blur();
+    Nasheed.toggle(false);
     mjSetPresent(!mj.presenting);
   });
   $("#mjPrev").addEventListener("click", () => mjStep(-1));
@@ -2535,7 +2560,8 @@ function bindMajlis() {
   });
   box.addEventListener("pointermove", () => { if (mj.presenting) mjWake(); }, { passive: true });
   box.addEventListener("click", (e) => {
-    if (!mj.lament || e.target.closest("button, a, summary, .mj-bar")) return;
+    if (!mj.lament || e.target.closest("button, a, summary, .mj-bar, #mjSettings")) return;
+    if (!$("#mjSettings").hidden) return Nasheed.toggle(false);
     // Faded controls stop taking taps, so a tap aimed at them lands here:
     // that only brings them back.
     if (mj.wasIdle) {
@@ -2548,6 +2574,7 @@ function bindMajlis() {
   });
   let swipeX = null, swipeY = null;
   $("#mjStage").addEventListener("touchstart", (e) => {
+    if (!$("#mjSettings").hidden) return;
     swipeX = e.touches[0].clientX;
     swipeY = e.touches[0].clientY;
   }, { passive: true });

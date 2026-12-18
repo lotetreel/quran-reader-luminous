@@ -140,7 +140,25 @@ JSON (github.com/lotetreel/mizan-al-hikmah, `public/data`) by
 script fixes scan artefacts and holds the curated verse links, the
 end-of-surah pool and the narration-of-the-day pool.
 
-## Majlis (laments to present on a screen)
+## Majlis (nasheeds and laments)
+
+### The Birth of Imam al-Jawad
+
+Open the nasheed from the landing page or Majlis, or go directly to
+[#majlis/al-jawad](https://quran-reader-live.web.app/#majlis/al-jawad).
+Each of the four stanzas has three phrases followed by a ṣalawāt cue.
+Each slide shows the Arabic, transliteration and English. A link such as
+`#majlis/al-jawad/6` goes to slide 6 of 16.
+
+Use **Layout** to choose a font, relative size, position and fine adjustments
+for each text block. Settings apply to every slide and stay in this browser.
+The animated pixel scenery is drawn locally in `data/majlis/nasheed.js`.
+It follows the device’s reduced motion preference by default.
+
+Press **P** to present. Use Space, the arrows, a clicker, a tap or a swipe
+to change slides. The four dots and keys **1–4** jump to stanza starts.
+
+### Laments
 
 **Majlis** in the chapter list (or the card on the landing page, or
 `#majlis`) is a section of its own for a gathering: a lament goes up on a
