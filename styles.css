@@ -2920,6 +2920,7 @@ body.majlis-open #progressBar { display: none; }
 
 /* Nasheed presentation */
 #majlis.mj-theme-jawad, .mj-theme-jawad {
+  --font-arabic: "Scheherazade New", "Amiri", serif;
   --mj-bg-a: #122f48; --mj-bg-b: #040f24;
   --mj-accent: #ffda8e; --mj-deep: #126466; --mj-muted: #badae1;
   --mj-glow: #ffd18a; --mj-text: #fff9ec; --mj-line: #badeee30;
@@ -2953,7 +2954,7 @@ body.majlis-open #progressBar { display: none; }
   gap: .75em; order: 3; font: 700 .93em/1.2 var(--font-ui);
   color: var(--mj-accent); white-space: nowrap;
 }
-.mj-call [lang="ar"] { font: 700 1.52em/1.45 Amiri, serif; }
+.mj-call [lang="ar"] { font: 700 1.52em/1.45 var(--font-arabic); }
 .mj-call span:last-child { border-left: 1px solid #ffdf8f88; padding-left: .75em; }
 .mj-card .mj-call { margin-top: 10px; justify-content: start; flex-wrap: wrap; }
 #mjSettings {
@@ -2995,4 +2996,4 @@ body.majlis-open #progressBar { display: none; }
 
 .mj-response .mj-lyrics-ar { color: var(--mj-accent); }
 .mj-slide.mj-song { animation-duration: .23s; }
-.mj-song .mj-lyrics-ar { line-height: 1.53; }
+.mj-song .mj-lyrics-ar { line-height: 1.7; }

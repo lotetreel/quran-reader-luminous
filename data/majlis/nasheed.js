@@ -3,7 +3,7 @@
 // Majlis nasheeds use three movable text blocks and a shared call to the congregation.
 const Nasheed = (() => {
   const key = "majlis.nasheed.layout.v1";
-  const fonts = { ar: ["Amiri", "Scheherazade New"], tr: ["Manrope", "Literata"], en: ["Literata", "Manrope"] };
+  const fonts = { ar: ["Scheherazade New", "Amiri"], tr: ["Manrope", "Literata"], en: ["Literata", "Manrope"] };
   const languages = Object.keys(fonts);
   function defaults() {
     const layout = { motion: !matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -123,7 +123,7 @@ const Nasheed = (() => {
     const width = node.clientWidth, height = node.clientHeight;
     if (!width || !height) return;
     const blocks = languages.map(l => $(".mj-lyrics-" + l, node));
-    const ratios = [1.83, 1, .9];
+    const ratios = [layout.ar.font === "Scheherazade New" ? 1.55 : 1.83, 1, .9];
     blocks.forEach((block, i) => {
       const p = layout[languages[i]];
       block.style.fontFamily = '"' + p.font + '", serif';
@@ -132,7 +132,7 @@ const Nasheed = (() => {
       block.style.maxWidth = 100 - Math.abs(p.offset) * .15 + "%";
     });
     const cue = node.classList.contains("mj-response");
-    let lo = 0, hi = cue ? Math.min(width / 10, height / 8) :
+    let lo = 0, hi = cue ? Math.min(width / (width > height ? 16 : 10), height / 8) :
       Math.min(Math.max(width / 20, Math.min(width / 11, height / 14)), height / 9.5);
     for (let i = 0; i < 10; i++) {
       const mid = (lo + hi) / 2;
