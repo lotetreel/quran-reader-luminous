@@ -146,11 +146,11 @@ end-of-surah pool and the narration-of-the-day pool.
 
 Open the nasheed from the landing page or Majlis, or go directly to
 [#majlis/al-jawad](https://quran-reader-live.web.app/#majlis/al-jawad).
-The introduction opens on one slide. Each of the four stanzas then
-has three phrases followed by a ṣalawāt cue.
+The introduction opens on one slide. Four opening lines follow, one per slide,
+starting at `#majlis/al-jawad/opening-1`. Each of the four original stanzas
+then has three phrases followed by a ṣalawāt cue.
 Each slide shows the Arabic, transliteration and English. Numbered links
-still count from the first sung phrase, so `#majlis/al-jawad/1` skips
-the introduction and opens slide 2 of 17.
+still count from the first original stanza, so `#majlis/al-jawad/1` opens slide 6 of 21.
 
 Use **Layout** to choose a font, relative size, position and fine adjustments
 for each text block. Settings apply to every slide and stay in this browser.
@@ -159,7 +159,7 @@ It follows the device’s reduced motion preference by default.
 
 Press **P** to present. Use Space, the arrows, a clicker, a tap or a swipe
 to change slides. The first dot or **Home** returns to the introduction.
-The remaining dots and keys **1–4** jump to stanza starts.
+The second dot opens the new lines. The last four dots and keys **1–4** jump to stanza starts.
 
 ### Laments
 

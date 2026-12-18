@@ -86,7 +86,7 @@ const Nasheed = (() => {
       <span lang="ar-Latn">${escapeHtml(cue.tr)}</span><span>${escapeHtml(cue.en)}</span></span>`;
   }
 
-  // Keep numbered links relative to the first sung phrase, even with an introduction.
+  // Preserve links to the original verses as new opening lines are added.
   function slides(song) {
     const result = [];
     song.verses.forEach((v, i) => {
@@ -94,16 +94,22 @@ const Nasheed = (() => {
         result.push({ kind: "verse", verse: result.length + 1, stanza: i + 1, line });
       }
     });
+    if (song.opening) {
+      result.unshift(...song.opening.ar.map((_, line) => ({
+        kind: "verse", verse: `opening-${line + 1}`, stanza: "opening", line
+      })));
+    }
     if (song.intro) result.unshift({ kind: "title", verse: 0, stanza: 0 });
     return result;
   }
 
   function slide(song, { stanza, line }) {
     const intro = stanza === 0;
-    const v = intro ? song.intro : song.verses[stanza - 1];
+    const v = intro ? song.intro : stanza === "opening" ? song.opening : song.verses[stanza - 1];
+    const background = v.scenes?.[line] || v.scene;
     $("#mjLayout").hidden = false;
-    if (scene !== v.scene) {
-      scene = v.scene;
+    if (scene !== background) {
+      scene = background;
       NasheedLandscape.start(scene, layout.motion);
     }
     const cue = line === v.ar.length;
@@ -177,7 +183,9 @@ const NasheedLandscape = (() => {
     const w = canvas.width = Math.max(105, Math.round(270 * innerWidth / innerHeight));
     const h = canvas.height = 270;
     const compact = w < 330;
-    const moon = name === "moon", cradle = name === "cradle", water = name === "fountain";
+    const guidance = name === "guidance", spring = name === "spring";
+    const balm = name === "balm", dawn = name === "dawn";
+    const moon = name === "moon", cradle = name === "cradle", water = name === "fountain" || spring;
     const garden = name === "blossoms", najaf = name === "najaf";
     let seed = 12347;
     const random = n => ((seed = seed * 16807 % 2147483647) / 2147483647) * n | 0;
@@ -206,6 +214,10 @@ const NasheedLandscape = (() => {
     }
 
     const palettes = {
+      guidance: ["#080e30", "#172747", "#41558c", "#ffbc73"],
+      spring: ["#031c30", "#063344", "#0d7877", "#83d2af"],
+      balm: ["#100f2e", "#302344", "#83526c", "#ffb785"],
+      dawn: ["#0c1a31", "#243554", "#925267", "#ffca72"],
       najaf: ["#061928", "#102f37", "#375056", "#e5a258"],
       moon: ["#070e30", "#102445", "#185284", "#f5a272"],
       cradle: ["#0b1233", "#211c46", "#5d467a", "#ef9c81"],
@@ -231,6 +243,12 @@ const NasheedLandscape = (() => {
         const a = random(628)/100, d = random(r-3);
         rect(mx+cos(a)*d, my+sin(a)*d, random(4)+1, 1+random(2), "#efad5e50");
       }
+    }
+    if (dawn) {
+      const x = w - (compact ? 18 : 44);
+      glow(x, 222, 60, "#ff9242");
+      oval(x, 222, 18, 18, "#ffcf78");
+      oval(x, 222, 15, 15, "#ffeba3");
     }
     // Layered ridgelines and the old town.
     for (let i = 0; i < 3; i++) {
@@ -303,12 +321,12 @@ const NasheedLandscape = (() => {
       dome(w-35, shrineY, 20, true);
       rect(w-35, shrineY-36, 1, 16, "#ffd582");
     }
-    if (moon || garden) {
-      const y = compact ? 254 : garden ? 223 : 232;
+    if (moon || garden || guidance || balm) {
+      const y = compact ? 254 : garden || guidance ? 223 : 232;
       tower(w-10, y-27);
       if (!compact) tower(w-65, y-16);
-      if (garden) dome(w-49, y-3, 13, true);
-      dome(w-29, y, 15, garden);
+      if (garden || guidance) dome(w-49, y-3, 13, true);
+      dome(w-29, y, 15, garden || guidance || balm);
     }
 
     function palm(x, y, size) {
@@ -329,7 +347,7 @@ const NasheedLandscape = (() => {
         }
       }
     }
-    if (moon || water || najaf) {
+    if (moon || (water && !spring) || najaf || dawn) {
       palm(1, 269, compact ? 40 : 95);
       palm(compact ? 23 : 46, 267, compact ? 20 : 44);
     }
@@ -345,7 +363,7 @@ const NasheedLandscape = (() => {
       rect(x-1, y+16, 3, 4, "#d5913b");
       lights.push([x, y+7, 24]);
     }
-    if (cradle || water) {
+    if (cradle || guidance || (water && !spring)) {
       lantern(compact ? 9 : 23, 52);
       if (!compact) lantern(47, 26);
     }
@@ -387,7 +405,7 @@ const NasheedLandscape = (() => {
       }
       oval(x,182,3,5,"#ebbd6c");
     }
-    if (garden || cradle) {
+    if (garden || cradle || balm || spring) {
       const bark = "#241527";
       if (garden) {
         for (let y = 0; y < h; y++) {
@@ -418,7 +436,7 @@ const NasheedLandscape = (() => {
       ctx.drawImage(layer, 0, 0);
       lights.forEach(([x,y,r], i) => {
         if (r === 4 && (y > 258 || (water && y >= 249) || (cradle && (x < 70 || y >= 251)) ||
-            ((moon || garden || najaf) && x > w - 68))) return;
+            ((moon || garden || najaf || guidance || balm) && x > w - 68))) return;
         glow(x,y,r*(1+.18*sin(t*1.8+i)),"#ff9f35");
       });
       if (najaf) {
@@ -429,7 +447,7 @@ const NasheedLandscape = (() => {
           rect(w-35-i, y, 1, 1, "#68d79c");
         }
       }
-      if (moon || cradle || najaf) {
+      if (moon || cradle || najaf || guidance || dawn) {
         for (let i = 0; i < 8; i++) {
           const x = w - ((i*63+t*(1+i%3)) % (w+75));
           const y = 65 + i%4*36;
@@ -449,7 +467,7 @@ const NasheedLandscape = (() => {
           const top = i%4 < 2;
           rect(x+s*((top?10:19)+7*p), (top?206:227)+19*p*p, 1, 3, "#88efe2");
           rect((a+t*(c%4+1))%w,249+b%21,2+c%7,1,"#50bfc79c");
-        } else if (garden || cradle) {
+        } else if (garden || cradle || balm) {
           const y = (b + t*(4+c*.24)) % 270;
           const x = (a%Math.max(24, w*.18)) + 10*sin(t*.6+c) + y*.12;
           rect(i%5 ? x : w-x, y, 1+round(1+sin(t+c)), 2, garden ? "#ffafbfad" : "#fff1c487");

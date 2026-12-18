@@ -2099,11 +2099,13 @@ function loadLaments() {
 }
 
 function parseMajlisHash() {
-  const m = (location.hash || "").match(/^#majlis(?:\/([a-z0-9-]+)(?:\/(chorus-)?(\d{1,2}))?)?$/);
-  return m ? { id: m[1] || null, at: m[3] ? +m[3] : 0, chorus: !!m[2] } : null;
+  const m = (location.hash || "").match(/^#majlis(?:\/([a-z0-9-]+)(?:\/(chorus-|opening-)?(\d{1,2}))?)?$/);
+  if (!m) return null;
+  const at = m[2] === "opening-" ? m[2] + m[3] : Number(m[3] || 0);
+  return { id: m[1] || null, at, chorus: m[2] === "chorus-" };
 }
 
-// at: a verse number (0 for the title); chorus: the chorus before that verse
+// at: a verse number, 0 for the title or an opening line ID.
 async function openMajlis(id = null, at = 0, chorus = false) {
   if (!mj.doc) {
     try { await loadLaments(); } catch {
@@ -2170,29 +2172,34 @@ function showMajlisHome() {
   $("#mjBack").focus({ preventScroll: true });
 }
 
+function mjSections(l) {
+  const sections = [];
+  if (l.intro) sections.push({ v: l.intro, stanza: 0, label: "Introduction" });
+  if (l.opening) sections.push({ v: l.opening, stanza: "opening", label: "Opening lines" });
+  l.verses.forEach((v, i) => sections.push({ v, stanza: i + 1, label: `Verse ${i + 1}` }));
+  return sections;
+}
+
 function buildMajlisList() {
   const list = $("#mjList");
   list.innerHTML = "";
   for (const l of mj.doc.laments) {
     const card = el("article", `mj-card mj-theme-${l.theme}`);
+    const slides = l.response ? Nasheed.slides(l) : null;
     card.innerHTML = `
       ${l.response ? '<span class="mj-moon" aria-hidden="true"></span>' : MJ_ORN("mj-card-orn")}
       <div class="mj-card-ar" lang="ar" dir="rtl">${escapeHtml(l.title_ar)}</div>
       <h2 class="mj-card-title">${escapeHtml(l.title)}</h2>
       ${l.by_ar ? `<div class="mj-card-by" lang="ar" dir="rtl">${escapeHtml(l.by_ar)}</div>` : ""}
       <p class="mj-card-about">${escapeHtml(l.about)}</p>
-      <button class="mj-card-open">Open<span> · ${l.intro ? "Intro + " : ""}${plural(l.verses.length, "verse")}</span></button>
+      <button class="mj-card-open">Open<span> · ${slides ? plural(slides.length, "slide") : plural(l.verses.length, "verse")}</span></button>
       <details class="mj-card-text">
         <summary>Read the verses</summary>
         <ol></ol>
       </details>`;
     card.querySelector(".mj-card-open").addEventListener("click", () => showLament(l, 0));
     const ol = card.querySelector("ol");
-    const sections = l.intro ? [l.intro, ...l.verses] : l.verses;
-    const slides = l.response ? Nasheed.slides(l) : null;
-    sections.forEach((v, i) => {
-      const stanza = l.intro ? i : i + 1;
-      const label = stanza ? `Verse ${stanza}` : "Introduction";
+    mjSections(l).forEach(({ v, stanza, label }) => {
       const li = el("li");
       const b = el("button", "mj-card-verse");
       b.title = `Present from ${label.toLowerCase()}`;
@@ -2201,7 +2208,7 @@ function buildMajlisList() {
       b.innerHTML = `<span class="mj-card-vn">${label}</span>` +
         block(v.ar, "mj-card-ar-lines", ' lang="ar" dir="rtl"') +
         block(v.tr, "mj-card-tr-lines", ' lang="ar-Latn"') + block(v.en, "mj-card-en-lines", "") +
-        (l.response && stanza ? Nasheed.response(l.response) : "");
+        (l.response && l.verses.includes(v) ? Nasheed.response(l.response) : "");
       const start = slides ? slides.find(s => s.stanza === stanza).verse : stanza;
       b.addEventListener("click", () => showLament(l, start));
       li.appendChild(b);
@@ -2231,14 +2238,15 @@ function showLament(l, at = 0, chorus = false) {
     mj.slides = lamentSlides(l);
     const dots = $("#mjDots");
     dots.innerHTML = "";
-    for (let i = l.intro ? 0 : 1; i <= l.verses.length; i++) {
+    for (const { stanza, label } of mjSections(l)) {
       const d = el("button", "mj-dot");
-      d.dataset.at = String(i);
-      d.title = i ? `Verse ${i}` : "Introduction";
+      const to = mjStanzaPos(stanza);
+      d.dataset.at = String(stanza);
+      d.dataset.pos = String(to);
+      d.title = label;
       d.setAttribute("aria-label", d.title);
       d.addEventListener("click", () => {
         d.blur();
-        const to = mjStanzaPos(i);
         mjGo(to, to >= mj.pos ? 1 : -1);
       });
       dots.appendChild(d);
@@ -2299,8 +2307,9 @@ function mjGo(pos, dir = 0) {
   const number = l.response ? pos + 1 : at;
   if (l.response) $("#mjCounter").textContent = `${number} / ${n}`;
   for (const d of $("#mjDots").children) {
-    d.classList.toggle("on", (kind === "verse" || !!l.intro) && +d.dataset.at === stanza);
-    d.classList.toggle("done", +d.dataset.at < stanza);
+    const current = d.dataset.at === String(stanza);
+    d.classList.toggle("on", (kind === "verse" || !!l.intro) && current);
+    d.classList.toggle("done", !current && +d.dataset.pos < pos);
   }
   mjHash(`#majlis/${l.id}` + (kind === "verse" ? `/${at}` : kind === "chorus" ? `/chorus-${at}` : ""));
   const where = kind === "verse" ? ` · ${number} of ${n}` : l.intro ? " · Introduction" : kind === "chorus" ? " · chorus" : "";

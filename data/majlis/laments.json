@@ -28,6 +28,27 @@
           "with love for Haydar. How could the Fire burn me?"
         ]
       },
+      "opening": {
+        "scenes": ["guidance", "spring", "balm", "dawn"],
+        "ar": [
+          "يَا جَوَادَ الأَئِمَّةِ يَا نُورَ الهُدَى",
+          "يَا نَبْعَ جُودٍ مَا لِفَيْضِكَ مُنْتَهَى",
+          "يَا ابْنَ الرِّضَا يَا بَلْسَمًا لِجِرَاحِنَا",
+          "بِوِلَائِكَ القَلْبُ الحَزِينُ قَدِ اهْتَدَى"
+        ],
+        "tr": [
+          "Yā Jawāda l-aʾimmati, yā nūra l-hudā",
+          "Yā nabʿa jūdin, mā li-fayḍika muntahā",
+          "Yā bna r-Riḍā, yā balsaman li-jirāḥinā",
+          "Bi-wilāʾika l-qalbu l-ḥazīnu qadi-htadā"
+        ],
+        "en": [
+          "O generous one among the Imams, O light of guidance!",
+          "O spring of generosity, your bounty knows no end!",
+          "O son of al-Rida, O balm for our wounds!",
+          "Through devotion to you, the sorrowful heart has found its way."
+        ]
+      },
       "response": { "ar": "يَا رَبِّي صَلِّ عَلَى الْجَوَادِ", "tr": "Yā Rabbī ṣalli ʿalā l-Jawādi", "en": "O my Lord, send blessings upon al-Jawad." },
       "verses": [
         {

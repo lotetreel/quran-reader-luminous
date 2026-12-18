@@ -2998,7 +2998,7 @@ body.majlis-open #progressBar { display: none; }
 .mj-response .mj-lyrics-ar { color: var(--mj-accent); }
 .mj-slide.mj-song { animation-duration: .23s; }
 .mj-song .mj-lyrics-ar { line-height: 1.7; }
-@media (max-width: 365px) {
+@media (max-width: 410px) {
   #majlis.mj-theme-jawad .mj-progress { flex-direction: column; padding: 0 5px 4px; }
   #majlis.mj-theme-jawad .mj-dot { width: 25px; }
   #mjCounter { text-align: center; }
