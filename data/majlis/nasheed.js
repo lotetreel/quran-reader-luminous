@@ -86,7 +86,7 @@ const Nasheed = (() => {
       <span lang="ar-Latn">${escapeHtml(cue.tr)}</span><span>${escapeHtml(cue.en)}</span></span>`;
   }
 
-  // The address counts slides, while the four dots jump to stanza starts.
+  // Keep numbered links relative to the first sung phrase, even with an introduction.
   function slides(song) {
     const result = [];
     song.verses.forEach((v, i) => {
@@ -94,11 +94,13 @@ const Nasheed = (() => {
         result.push({ kind: "verse", verse: result.length + 1, stanza: i + 1, line });
       }
     });
+    if (song.intro) result.unshift({ kind: "title", verse: 0, stanza: 0 });
     return result;
   }
 
   function slide(song, { stanza, line }) {
-    const v = song.verses[stanza - 1];
+    const intro = stanza === 0;
+    const v = intro ? song.intro : song.verses[stanza - 1];
     $("#mjLayout").hidden = false;
     if (scene !== v.scene) {
       scene = v.scene;
@@ -107,11 +109,13 @@ const Nasheed = (() => {
     const cue = line === v.ar.length;
     const node = el("div", "mj-slide mj-song");
     node.classList.toggle("mj-response", cue);
+    node.classList.toggle("mj-intro", intro);
     for (const lang of languages) {
       const block = el("div", "mj-lyrics mj-lyrics-" + lang);
       block.lang = lang === "tr" ? "ar-Latn" : lang;
       if (lang === "ar") block.dir = "rtl";
-      block.textContent = (cue ? song.response[lang] : v[lang][line]).replaceAll("-", "‑");
+      const text = intro ? v[lang].join("\n") : cue ? song.response[lang] : v[lang][line];
+      block.textContent = text.replaceAll("-", "‑");
       node.appendChild(block);
     }
     return node;
@@ -174,7 +178,7 @@ const NasheedLandscape = (() => {
     const h = canvas.height = 270;
     const compact = w < 330;
     const moon = name === "moon", cradle = name === "cradle", water = name === "fountain";
-    const garden = name === "blossoms";
+    const garden = name === "blossoms", najaf = name === "najaf";
     let seed = 12347;
     const random = n => ((seed = seed * 16807 % 2147483647) / 2147483647) * n | 0;
     const { sin, cos, sqrt, PI, round } = Math;
@@ -202,6 +206,7 @@ const NasheedLandscape = (() => {
     }
 
     const palettes = {
+      najaf: ["#061928", "#102f37", "#375056", "#e5a258"],
       moon: ["#070e30", "#102445", "#185284", "#f5a272"],
       cradle: ["#0b1233", "#211c46", "#5d467a", "#ef9c81"],
       fountain: ["#031730", "#072f40", "#086264", "#64b696"],
@@ -290,6 +295,14 @@ const NasheedLandscape = (() => {
       rect(x-2, y+29, 5, 3, "#16757a");
       glow(x, y, 9, "#ffb842");
     }
+    const shrineY = compact ? 258 : 234;
+    if (najaf) {
+      glow(w-35, shrineY-12, 42, "#d17c28");
+      tower(w-9, shrineY-27);
+      tower(w-61, shrineY-27);
+      dome(w-35, shrineY, 20, true);
+      rect(w-35, shrineY-36, 1, 16, "#ffd582");
+    }
     if (moon || garden) {
       const y = compact ? 254 : garden ? 223 : 232;
       tower(w-10, y-27);
@@ -316,7 +329,7 @@ const NasheedLandscape = (() => {
         }
       }
     }
-    if (moon || water) {
+    if (moon || water || najaf) {
       palm(1, 269, compact ? 40 : 95);
       palm(compact ? 23 : 46, 267, compact ? 20 : 44);
     }
@@ -405,10 +418,18 @@ const NasheedLandscape = (() => {
       ctx.drawImage(layer, 0, 0);
       lights.forEach(([x,y,r], i) => {
         if (r === 4 && (y > 258 || (water && y >= 249) || (cradle && (x < 70 || y >= 251)) ||
-            ((moon || garden) && x > w - 68))) return;
+            ((moon || garden || najaf) && x > w - 68))) return;
         glow(x,y,r*(1+.18*sin(t*1.8+i)),"#ff9f35");
       });
-      if (moon || cradle) {
+      if (najaf) {
+        // A green banner ripples over the gold dome.
+        for (let i = 1; i <= 16; i++) {
+          const y = shrineY-36 + sin(i*.5-t*2)*i*.12;
+          rect(w-35-i, y, 1, 7, i%8 < 4 ? "#0e9568" : "#077759");
+          rect(w-35-i, y, 1, 1, "#68d79c");
+        }
+      }
+      if (moon || cradle || najaf) {
         for (let i = 0; i < 8; i++) {
           const x = w - ((i*63+t*(1+i%3)) % (w+75));
           const y = 65 + i%4*36;

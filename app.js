@@ -2181,24 +2181,29 @@ function buildMajlisList() {
       <h2 class="mj-card-title">${escapeHtml(l.title)}</h2>
       ${l.by_ar ? `<div class="mj-card-by" lang="ar" dir="rtl">${escapeHtml(l.by_ar)}</div>` : ""}
       <p class="mj-card-about">${escapeHtml(l.about)}</p>
-      <button class="mj-card-open">Open<span> · ${plural(l.verses.length, "verse")}</span></button>
+      <button class="mj-card-open">Open<span> · ${l.intro ? "Intro + " : ""}${plural(l.verses.length, "verse")}</span></button>
       <details class="mj-card-text">
         <summary>Read the verses</summary>
         <ol></ol>
       </details>`;
     card.querySelector(".mj-card-open").addEventListener("click", () => showLament(l, 0));
     const ol = card.querySelector("ol");
-    l.verses.forEach((v, i) => {
+    const sections = l.intro ? [l.intro, ...l.verses] : l.verses;
+    const slides = l.response ? Nasheed.slides(l) : null;
+    sections.forEach((v, i) => {
+      const stanza = l.intro ? i : i + 1;
+      const label = stanza ? `Verse ${stanza}` : "Introduction";
       const li = el("li");
       const b = el("button", "mj-card-verse");
-      b.title = `Present from verse ${i + 1}`;
+      b.title = `Present from ${label.toLowerCase()}`;
       const block = (lines, cls, attrs) => lines?.length
         ? `<span class="${cls}"${attrs}>${lines.map((t) => `<span class="mj-card-line">${escapeHtml(t)}</span>`).join("")}</span>` : "";
-      b.innerHTML = `<span class="mj-card-vn">Verse ${i + 1}</span>` +
+      b.innerHTML = `<span class="mj-card-vn">${label}</span>` +
         block(v.ar, "mj-card-ar-lines", ' lang="ar" dir="rtl"') +
         block(v.tr, "mj-card-tr-lines", ' lang="ar-Latn"') + block(v.en, "mj-card-en-lines", "") +
-        (l.response ? Nasheed.response(l.response) : "");
-      b.addEventListener("click", () => showLament(l, l.response ? Nasheed.slides(l).find(s => s.stanza === i + 1).verse : i + 1));
+        (l.response && stanza ? Nasheed.response(l.response) : "");
+      const start = slides ? slides.find(s => s.stanza === stanza).verse : stanza;
+      b.addEventListener("click", () => showLament(l, start));
       li.appendChild(b);
       ol.appendChild(li);
     });
@@ -2226,18 +2231,18 @@ function showLament(l, at = 0, chorus = false) {
     mj.slides = lamentSlides(l);
     const dots = $("#mjDots");
     dots.innerHTML = "";
-    l.verses.forEach((_, i) => {
+    for (let i = l.intro ? 0 : 1; i <= l.verses.length; i++) {
       const d = el("button", "mj-dot");
-      d.dataset.at = String(i + 1);
-      d.setAttribute("aria-label", `Verse ${i + 1}`);
-      d.title = `Verse ${i + 1}`;
+      d.dataset.at = String(i);
+      d.title = i ? `Verse ${i}` : "Introduction";
+      d.setAttribute("aria-label", d.title);
       d.addEventListener("click", () => {
         d.blur();
-        const to = mjStanzaPos(i + 1);
+        const to = mjStanzaPos(i);
         mjGo(to, to >= mj.pos ? 1 : -1);
       });
       dots.appendChild(d);
-    });
+    }
   }
   if (!$("#mjPetals").childElementCount) $("#mjPetals").innerHTML = majlisPetals();
   if (!mjRO && typeof ResizeObserver !== "undefined") {
@@ -2291,13 +2296,14 @@ function mjGo(pos, dir = 0) {
   $("#mjPrev").disabled = pos === 0;
   $("#mjNext").disabled = pos === mj.slides.length - 1;
   $("#mjCounter").hidden = !l.response;
-  if (l.response) $("#mjCounter").textContent = `${at} / ${n}`;
+  const number = l.response ? pos + 1 : at;
+  if (l.response) $("#mjCounter").textContent = `${number} / ${n}`;
   for (const d of $("#mjDots").children) {
-    d.classList.toggle("on", kind === "verse" && +d.dataset.at === stanza);
+    d.classList.toggle("on", (kind === "verse" || !!l.intro) && +d.dataset.at === stanza);
     d.classList.toggle("done", +d.dataset.at < stanza);
   }
   mjHash(`#majlis/${l.id}` + (kind === "verse" ? `/${at}` : kind === "chorus" ? `/chorus-${at}` : ""));
-  const where = kind === "verse" ? ` · ${at} of ${n}` : kind === "chorus" ? " · chorus" : "";
+  const where = kind === "verse" ? ` · ${number} of ${n}` : l.intro ? " · Introduction" : kind === "chorus" ? " · chorus" : "";
   document.title = `${l.short || l.title}${where} — Majlis · Qur'an Reader`;
   fitMajlis();
   document.fonts?.ready.then(() => fitMajlis()); // the italic and Arabic faces may still be on their way

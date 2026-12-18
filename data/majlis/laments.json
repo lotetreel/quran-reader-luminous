@@ -6,7 +6,28 @@
       "title": "The Birth of Imam al-Jawad",
       "short": "Imam al-Jawad",
       "title_ar": "مولد الإمام الجواد",
-      "about": "A nasheed celebrating the birth of the ninth Imam (peace be upon him). Each phrase has its own slide in Arabic, transliteration and English. The four dots jump to the start of each verse.",
+      "about": "A nasheed celebrating the birth of the ninth Imam (peace be upon him). The introduction praises Imam Ali as the Prince of Bees and Haydar. The nasheed follows one phrase at a time in Arabic, transliteration and English.",
+      "intro": {
+        "scene": "najaf",
+        "ar": [
+          "وِلَايَتِي لِأَمِيرِ النَّحْلِ تَكْفِينِي",
+          "عِنْدَ الْمَمَاتِ وَتَغْسِيلِي وَتَكْفِينِي",
+          "وَطِينَتِي عُجِنَتْ مِنْ قَبْلِ تَكْوِينِي",
+          "بِحُبِّ حَيْدَرٍ، كَيْفَ النَّارُ تَكْوِينِي؟"
+        ],
+        "tr": [
+          "Wilāyatī li-amīri n-naḥli takfīnī",
+          "ʿInda l-mamāti wa taghsīlī wa takfīnī",
+          "Wa ṭīnatī ʿujinat min qabli takwīnī",
+          "Bi-ḥubbi Ḥaydar, kayfa n-nāru takwīnī?"
+        ],
+        "en": [
+          "My devotion to the Prince of Bees is enough for me",
+          "at death, when I am washed and shrouded.",
+          "Before I was formed, my clay was kneaded",
+          "with love for Haydar. How could the Fire burn me?"
+        ]
+      },
       "response": { "ar": "يَا رَبِّي صَلِّ عَلَى الْجَوَادِ", "tr": "Yā Rabbī ṣalli ʿalā l-Jawādi", "en": "O my Lord, send blessings upon al-Jawad." },
       "verses": [
         {
